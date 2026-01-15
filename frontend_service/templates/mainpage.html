@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Classifier</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 10px 15px;
+            font-size: 16px;
+            border: none;
+            background-color: #2563eb;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .positive {
+            color: green;
+        }
+
+        .negative {
+            color: red;
+        }
+
+        .error {
+            color: darkred;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Text Review Classifier</h1>
+
+    <textarea id="reviewInput" placeholder="Enter your review text here..."></textarea>
+
+    <button onclick="classifyText()">Classify</button>
+
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+    async function classifyText() {
+        const text = document.getElementById("reviewInput").value;
+        const resultDiv = document.getElementById("result");
+
+        if (!text.trim()) {
+            resultDiv.textContent = "Please enter some text";
+            resultDiv.className = "result error";
+            return;
+        }
+
+        resultDiv.textContent = "Processing...";
+        resultDiv.className = "result";
+
+        try {
+            const response = await fetch("/classify_text", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ review: text })
+            });
+
+            const data = await response.json();
+
+            resultDiv.textContent = "Result: " + data;
+
+            if (data === "positive") {
+                resultDiv.className = "result positive";
+            } else if (data === "negative") {
+                resultDiv.className = "result negative";
+            } else {
+                resultDiv.className = "result";
+            }
+
+        } catch (error) {
+            resultDiv.textContent = "Error connecting to server";
+            resultDiv.className = "result error";
+        }
+    }
+</script>
+
+</body>
+</html>
